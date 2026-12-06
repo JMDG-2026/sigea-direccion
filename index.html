@@ -265,7 +265,7 @@ function cargaAvisos(sil){
     h+=seccion('Envíos por importar',e.length);
     if(!e.length)h+='<div class="vacio-t">Ninguno por importar.</div>';
     e.forEach(function(x){
-      h+='<div class="tarj"><div class="cab"><span class="chip">'+esc(grupoBonito(x.grupo))+'</span><span class="chip">'+esc(x.periodo)+'</span><span style="margin-left:auto">'+esc(fechaBonita(x.recibido))+'</span></div></div>';});
+      h+='<div class="tarj"><div class="cab"><span class="chip">'+esc(grupoBonito(x.grupo))+'</span><span class="chip">Periodo '+esc(x.periodo)+'</span><span style="margin-left:auto">'+esc(fechaBonita(x.recibido))+'</span></div><p class="tx">El maestro de '+esc(grupoBonito(x.grupo))+' mandó sus calificaciones del periodo '+esc(x.periodo)+'. Falta importarlas en la corona.</p></div>';});
     h+='<p class="sua" style="text-align:center">Los avisos que solo conoce la corona (como los descuadres) se verán en una etapa siguiente.</p>';
     $('aviLista').innerHTML=h;
     poneBad(p.length+a.length+e.length);
