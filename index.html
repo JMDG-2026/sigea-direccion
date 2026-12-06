@@ -51,6 +51,7 @@ p.sua{color:var(--sua);margin:6px 0}
 .btn{border:0;border-radius:12px;background:var(--vino);color:#fff;padding:11px 16px;font-weight:700;font-size:1rem}
 .btn.gris{background:var(--linea);color:var(--txt)}
 .pie{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.bad{display:inline-block;min-width:1.5em;text-align:center;border-radius:999px;padding:1px 9px;margin-left:8px;font-weight:700;font-size:.8rem;background:#c0392b;color:#fff}
 </style>
 </head>
 <body>
@@ -185,17 +186,35 @@ function pintaInicio(et){
   def.forEach(function(d){if(PERM.indexOf(d[0])<0)return;hay=true;
     var b=document.createElement('button');b.className='cuarto';
     b.innerHTML='<span class="ic">'+d[1]+'</span><span><b>'+d[2]+'</b><small>'+d[3]+'</small></span>';
-    b.onclick=function(){ver(d[4]);d[5]();};c.appendChild(b);});
+    b.onclick=function(){ver(d[4]);d[5]();};
+    if(d[0]==='avisos_corona'){var bb=document.createElement('span');bb.className='bad';bb.id='badAvi';bb.style.display='none';b.querySelector('b').appendChild(bb);}
+    c.appendChild(b);});
   if(!hay)aviso($('inMsg'),'Esta llave todavía no tiene permisos para abrir cuartos. Se escogen en la corona.','');
+  cuentaAvisos();
 }
+/* ---- lo nuevo se ve solo: numerito en el cuarto y refresco al volver a la pagina y cada 2 minutos ---- */
+function poneBad(n){var el=$('badAvi');if(!el)return;el.textContent=n;el.style.display=n>0?'':'none';}
+function cuentaAvisos(){
+  if(PERM.indexOf('avisos_corona')<0)return;
+  llamar('cel_avisos').then(function(r){
+    if(r&&r.ok)poneBad((r.permisos||[]).length+(r.reaperturas||[]).length+(r.envios||[]).length);
+    else if(malLlave(r))entrar();
+  }).catch(function(){});
+}
+function refresca(){
+  if(document.visibilityState!=='visible')return;
+  if(ACT==='p-inicio')cuentaAvisos();else if(ACT==='p-avi')cargaAvisos(true);else if(ACT==='p-piz')cargaPizarron(true);
+}
+document.addEventListener('visibilitychange',refresca);
+setInterval(refresca,120000);
 
 /* ---- cuarto: Pizarron ---- */
 function grupoBonito(g){var m=/^\d{4}-(\d)([A-Za-z])$/.exec(g||'');return m?(m[1]+'.º '+m[2].toUpperCase()):(g||'');}
 function fechaBonita(s){try{var d=new Date(s);if(isNaN(d.getTime()))return '';var p=function(n){return (n<10?'0':'')+n};return p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes());}catch(e){return '';}}
-function cargaPizarron(){
-  aviso($('pizMsg'),'Cargando…','');$('pizLista').innerHTML='';
+function cargaPizarron(sil){
+  if(!sil){aviso($('pizMsg'),'Cargando…','');$('pizLista').innerHTML='';}
   llamar('cel_pizarron').then(function(r){
-    if(!r||!r.ok){errorCuarto($('pizMsg'),r);return;}
+    if(!r||!r.ok){if(!sil||malLlave(r))errorCuarto($('pizMsg'),r);return;}
     aviso($('pizMsg'),'','');
     var l=$('pizLista'),m=r.mensajes||[];
     if(!m.length){l.innerHTML='<div class="vacio-t">No hay avisos.</div>';return;}
@@ -208,7 +227,7 @@ function cargaPizarron(){
         '<p class="tx">'+esc(x.texto)+'</p>';
       l.appendChild(d);});
     if(r.total>m.length){var p=document.createElement('p');p.className='sua';p.style.textAlign='center';p.textContent='Se muestran los '+m.length+' más nuevos de '+r.total+'.';l.appendChild(p);}
-  }).catch(function(){errorCuarto($('pizMsg'),null);});
+  }).catch(function(){if(!sil)errorCuarto($('pizMsg'),null);});
 }
 function errorCuarto(el,r){
   if(r&&/permiso/i.test(r.error||''))aviso(el,'Esta llave no tiene permiso para este cuarto.','mal');
@@ -217,10 +236,10 @@ function errorCuarto(el,r){
 
 /* ---- cuarto: Avisos de la corona ---- */
 function seccion(tit,n){return '<h2>'+esc(tit)+' <span class="chip">'+n+'</span></h2>';}
-function cargaAvisos(){
-  aviso($('aviMsg'),'Cargando…','');$('aviLista').innerHTML='';
+function cargaAvisos(sil){
+  if(!sil){aviso($('aviMsg'),'Cargando…','');$('aviLista').innerHTML='';}
   llamar('cel_avisos').then(function(r){
-    if(!r||!r.ok){errorCuarto($('aviMsg'),r);return;}
+    if(!r||!r.ok){if(!sil||malLlave(r))errorCuarto($('aviMsg'),r);return;}
     aviso($('aviMsg'),'','');
     var h='',p=r.permisos||[],a=r.reaperturas||[],e=r.envios||[];
     h+=seccion('Permisos por autorizar',p.length);
@@ -239,7 +258,8 @@ function cargaAvisos(){
       h+='<div class="tarj"><div class="cab"><span class="chip">'+esc(grupoBonito(x.grupo))+'</span><span class="chip">'+esc(x.periodo)+'</span><span style="margin-left:auto">'+esc(fechaBonita(x.recibido))+'</span></div></div>';});
     h+='<p class="sua" style="text-align:center">Los avisos que solo conoce la corona (como los descuadres) se verán en una etapa siguiente.</p>';
     $('aviLista').innerHTML=h;
-  }).catch(function(){errorCuarto($('aviMsg'),null);});
+    poneBad(p.length+a.length+e.length);
+  }).catch(function(){if(!sil)errorCuarto($('aviMsg'),null);});
 }
 
 /* ---- botones generales ---- */
