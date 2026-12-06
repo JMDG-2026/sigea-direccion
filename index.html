@@ -52,6 +52,7 @@ p.sua{color:var(--sua);margin:6px 0}
 .btn.gris{background:var(--linea);color:var(--txt)}
 .pie{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
 .bad{display:inline-block;min-width:1.5em;text-align:center;border-radius:999px;padding:1px 9px;margin-left:8px;font-weight:700;font-size:.8rem;background:#c0392b;color:#fff}
+.vervis{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;background:#000;display:none}.vervis iframe{border:0;width:100%;height:100%;background:#fff}
 </style>
 </head>
 <body>
@@ -86,6 +87,13 @@ p.sua{color:var(--sua);margin:6px 0}
 <div class="solo">Lo que la bodega sabe que te espera. Solo para ver: para atenderlo, entra a la corona.</div>
 <div id="aviMsg" class="msg"></div><div id="aviLista"></div></section>
 
+<section class="pant" id="p-sal">
+<div class="pie" style="justify-content:flex-start;margin:12px 0"><button class="btn gris" data-volver>‹ Volver</button></div>
+<h2>Sala del maestro</h2>
+<div class="solo">El portal de cada grupo, tal como lo ve el maestro. Solo para ver: no se puede escribir ni mandar nada, y ver no cuenta como si el maestro hubiera entrado.</div>
+<div id="salMsg" class="msg"></div><div id="salLista"></div></section>
+<div class="vervis" id="verOv"><iframe id="verFr" title="Portal del docente (solo para ver)"></iframe></div>
+
 <script>
 (function(){
 'use strict';
@@ -116,10 +124,10 @@ function post(o){return fetch(B,{method:'POST',redirect:'follow',headers:{'Conte
 function llamar(op){return post({op:op,cel:C});}
 
 /* ---- pantallas ---- */
-var PANTS=['p-sinllave','p-pin','p-inicio','p-piz','p-avi'];
+var PANTS=['p-sinllave','p-pin','p-inicio','p-piz','p-avi','p-sal'];
 function ver(id){PANTS.forEach(function(p){$(p).classList.toggle('on',p===id)});
-  $('bAct').style.display=(id==='p-piz'||id==='p-avi'||id==='p-inicio')?'':'none';
-  $('tit').textContent=id==='p-piz'?'Pizarrón':(id==='p-avi'?'Avisos de la corona':'SIGEA');
+  $('bAct').style.display=(id==='p-piz'||id==='p-avi'||id==='p-sal'||id==='p-inicio')?'':'none';
+  $('tit').textContent=id==='p-piz'?'Pizarrón':(id==='p-avi'?'Avisos de la corona':(id==='p-sal'?'Sala del maestro':'SIGEA'));
   window.scrollTo(0,0);ACT=id;}
 var ACT='';
 
@@ -132,6 +140,7 @@ var PIN='',MODO='',PRIMERO='';
 function puntos(){var d=$('puntos').children;for(var i=0;i<4;i++)d[i].className=i<PIN.length?'l':'';}
 function pinMsg(t,c){$('pinMsg').textContent=t||'';$('pinMsg').className='msg '+(c||'');}
 function pidePin(){
+  try{cierraVisor();}catch(e){}
   PIN='';puntos();pinMsg('');
   var g=lee(LP);
   if(!g){MODO='crear';PRIMERO='';$('pinTit').textContent='Crea tu PIN';$('pinSub').textContent='4 números. Solo protege la página en este celular.';$('bOlvide').style.display='none';}
@@ -181,7 +190,8 @@ function pintaInicio(et){
   $('inSub').textContent=et||'';
   var c=$('cuartos');c.innerHTML='';
   var def=[['avisos_corona','📣','Avisos de la corona','Lo que te espera: permisos, reaperturas, envíos','p-avi',cargaAvisos],
-           ['pizarron','📌','Pizarrón de avisos','Los avisos de los grupos','p-piz',cargaPizarron]];
+           ['pizarron','📌','Pizarrón de avisos','Los avisos de los grupos','p-piz',cargaPizarron],
+           ['sala','🏫','Sala del maestro','El portal de cada grupo, solo para ver','p-sal',cargaSala]];
   var hay=false;
   def.forEach(function(d){if(PERM.indexOf(d[0])<0)return;hay=true;
     var b=document.createElement('button');b.className='cuarto';
@@ -203,7 +213,7 @@ function cuentaAvisos(){
 }
 function refresca(){
   if(document.visibilityState!=='visible')return;
-  if(ACT==='p-inicio')cuentaAvisos();else if(ACT==='p-avi')cargaAvisos(true);else if(ACT==='p-piz')cargaPizarron(true);
+  if(ACT==='p-inicio')cuentaAvisos();else if(ACT==='p-avi')cargaAvisos(true);else if(ACT==='p-piz')cargaPizarron(true);else if(ACT==='p-sal'&&$('verOv').style.display!=='block')cargaSala(true);
 }
 document.addEventListener('visibilitychange',refresca);
 setInterval(refresca,120000);
@@ -262,9 +272,34 @@ function cargaAvisos(sil){
   }).catch(function(){if(!sil)errorCuarto($('aviMsg'),null);});
 }
 
+/* ---- cuarto: Sala del maestro (solo para ver) ---- */
+function cargaSala(sil){
+  if(!sil){aviso($('salMsg'),'Cargando…','');$('salLista').innerHTML='';}
+  llamar('cel_portal_grupos').then(function(r){
+    if(!r||!r.ok){if(!sil||malLlave(r))errorCuarto($('salMsg'),r);return;}
+    aviso($('salMsg'),'','');
+    var g=r.grupos||[],h='';
+    if(!g.length)h='<div class="vacio-t">Todavía no hay grupos publicados.</div>';
+    g.forEach(function(x){
+      var pub=x.version>0?('publicado '+esc(fechaBonita(x.publicado))+' · v'+esc(x.version)):'sin publicar';
+      h+='<button class="cuarto" data-g="'+esc(x.grupo)+'"'+(x.version>0?'':' disabled style="opacity:.55"')+'><span class="ic">📘</span><span><b>'+esc(grupoBonito(x.grupo))+(x.activa?'':' · llave apagada')+'</b><small>'+esc(x.maestro||'Sin maestro')+' · '+pub+'</small></span></button>';});
+    $('salLista').innerHTML='<div class="cuartos">'+h+'</div>';
+    Array.prototype.forEach.call($('salLista').querySelectorAll('button[data-g]'),function(b){b.onclick=function(){abreVisor(b.getAttribute('data-g'));};});
+  }).catch(function(){if(!sil)errorCuarto($('salMsg'),null);});
+}
+function abreVisor(g){
+  try{sessionStorage.setItem('sigea_dir__ver','1');}catch(e){}
+  $('verFr').src='ver.html#g='+encodeURIComponent(g);$('verOv').style.display='block';
+}
+function cierraVisor(){
+  $('verOv').style.display='none';$('verFr').src='about:blank';
+  try{sessionStorage.removeItem('sigea_dir__ver');}catch(e){}
+}
+window.addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.sigeaVer==='cerrar')cierraVisor();});
+
 /* ---- botones generales ---- */
 Array.prototype.forEach.call(document.querySelectorAll('[data-volver]'),function(b){b.onclick=function(){ver('p-inicio');};});
-$('bAct').onclick=function(){if(ACT==='p-piz')cargaPizarron();else if(ACT==='p-avi')cargaAvisos();else entrar();};
+$('bAct').onclick=function(){if(ACT==='p-piz')cargaPizarron();else if(ACT==='p-avi')cargaAvisos();else if(ACT==='p-sal')cargaSala();else entrar();};
 $('bCerrar').onclick=function(){pidePin();};
 
 /* ---- arranque ---- */
