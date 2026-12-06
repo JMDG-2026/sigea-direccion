@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SIGEA · Dirección</title>
+<meta name="theme-color" content="#6b1530">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--vino:#6b1530;--vino2:#8c2142;--fondo:#f6f1f3;--tarj:#fff;--txt:#2a1a20;--sua:#6f5a62;--linea:#e8dce1;--ok:#0d6e4a;--mal:#a12b2b;--ambar:#b26a00}
+@media (prefers-color-scheme:dark){:root{--fondo:#1b1216;--tarj:#271a20;--txt:#f3e8ec;--sua:#b9a5ad;--linea:#3a2a31;--ok:#52d39a;--mal:#ff8a8a;--ambar:#f0b04a}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fondo);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px}
+body{min-height:100vh;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+.barra{position:sticky;top:0;z-index:5;margin:0 -16px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--vino);color:#fff;display:flex;align-items:center;gap:10px}
+.barra h1{flex:1;margin:0;font-size:1.05rem;font-weight:700}
+.barra button{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:10px;padding:7px 12px;font-size:.9rem;font-weight:600}
+.corona{font-size:1.3rem}
+.pant{display:none;max-width:560px;margin:0 auto}
+.pant.on{display:block}
+.centro{text-align:center;padding-top:42px}
+.centro .grande{font-size:3rem}
+h2{font-size:1.15rem;margin:22px 0 8px}
+p.sua{color:var(--sua);margin:6px 0}
+.puntos{display:flex;gap:14px;justify-content:center;margin:22px 0 10px}
+.puntos i{width:16px;height:16px;border-radius:50%;border:2px solid var(--vino2);display:block}
+.puntos i.l{background:var(--vino2)}
+.teclado{display:grid;grid-template-columns:repeat(3,76px);gap:12px;justify-content:center;margin:16px 0}
+.teclado button{height:62px;border-radius:50%;border:1px solid var(--linea);background:var(--tarj);color:var(--txt);font-size:1.5rem;font-weight:600}
+.teclado button:active{background:var(--linea)}
+.teclado .vacio{visibility:hidden}
+.msg{min-height:1.4em;font-weight:700;margin:6px 0;text-align:center}
+.msg.ok{color:var(--ok)}.msg.mal{color:var(--mal)}
+.cuartos{display:grid;gap:12px;margin-top:18px}
+.cuarto{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-radius:16px;background:var(--tarj);color:var(--txt);padding:16px;box-shadow:0 2px 8px rgba(60,20,35,.10);font-size:1rem}
+.cuarto .ic{font-size:1.8rem}
+.cuarto b{display:block;font-size:1.05rem}
+.cuarto small{color:var(--sua)}
+.cuarto .num{margin-left:auto;background:var(--vino2);color:#fff;border-radius:12px;padding:2px 10px;font-weight:700;font-size:.85rem}
+.tarj{background:var(--tarj);border-radius:14px;padding:12px 14px;margin:10px 0;box-shadow:0 1px 6px rgba(60,20,35,.08)}
+.tarj .cab{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.85rem;color:var(--sua)}
+.chip{display:inline-block;border-radius:10px;padding:1px 9px;font-weight:700;font-size:.78rem;background:var(--linea);color:var(--txt)}
+.chip.dir{background:var(--vino2);color:#fff}
+.chip.nue{background:var(--ambar);color:#fff}
+.tarj .tx{margin:6px 0 0;white-space:pre-wrap;word-wrap:break-word}
+.solo{font-size:.85rem;color:var(--sua);border-left:3px solid var(--vino2);padding:4px 10px;margin:10px 0}
+.vacio-t{color:var(--sua);text-align:center;padding:26px 0}
+.btn{border:0;border-radius:12px;background:var(--vino);color:#fff;padding:11px 16px;font-weight:700;font-size:1rem}
+.btn.gris{background:var(--linea);color:var(--txt)}
+.pie{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="barra"><span class="corona">👑</span><h1 id="tit">SIGEA</h1><button id="bAct" style="display:none">Actualizar</button><button id="bInst" style="display:none">Instalar</button></div>
+
+<section class="pant" id="p-sinllave"><div class="centro"><div class="grande">🔑</div>
+<h2>Falta la llave de este celular</h2>
+<p class="sua">Abre el enlace que te da la corona en Seguridad › Llaves › «Llave de mi celular».</p></div></section>
+
+<section class="pant" id="p-pin"><div class="centro"><div class="grande">👑</div>
+<h2 id="pinTit">PIN</h2><p class="sua" id="pinSub"></p>
+<div class="puntos" id="puntos"><i></i><i></i><i></i><i></i></div>
+<div class="msg" id="pinMsg"></div>
+<div class="teclado" id="teclado"></div>
+<div class="pie"><button class="btn gris" id="bOlvide" style="display:none">Olvidé mi PIN</button></div></div></section>
+
+<section class="pant" id="p-inicio">
+<h2>Dirección</h2><p class="sua" id="inSub"></p>
+<div class="cuartos" id="cuartos"></div>
+<div class="msg" id="inMsg"></div>
+<div class="pie"><button class="btn gris" id="bCerrar">Cerrar con PIN</button></div></section>
+
+<section class="pant" id="p-piz">
+<div class="pie" style="justify-content:flex-start;margin:12px 0"><button class="btn gris" data-volver>‹ Volver</button></div>
+<h2>Pizarrón de avisos</h2>
+<div class="solo">Solo para ver. Aquí no se manda ni se marca nada.</div>
+<div id="pizMsg" class="msg"></div><div id="pizLista"></div></section>
+
+<section class="pant" id="p-avi">
+<div class="pie" style="justify-content:flex-start;margin:12px 0"><button class="btn gris" data-volver>‹ Volver</button></div>
+<h2>Avisos de la corona</h2>
+<div class="solo">Lo que la bodega sabe que te espera. Solo para ver: para atenderlo, entra a la corona.</div>
+<div id="aviMsg" class="msg"></div><div id="aviLista"></div></section>
+
+<script>
+(function(){
+'use strict';
+var BCORTAS={n:'https://script.google.com/macros/s/AKfycbw0cNYsqyeoLWOoXJ1gZ69TqHfYTNlazbU4eLI6n5axc4vRn1S2iW1b3RqSbfmfgyrv/exec',p:'https://script.google.com/macros/s/AKfycbwSzbtVYd-DdopI8tC95Ao1gWXiWzQf4_wZHJQolq5GBTyuGtwLvJrkMj1JkV01clKVUQ/exec'};
+function bLarga(v){return Object.prototype.hasOwnProperty.call(BCORTAS,v)?BCORTAS[v]:v}
+var LL='sigea_dir__llave', LP='sigea_dir__pin', LF='sigea_dir__fallos';
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function lee(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function guarda(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function borra(k){try{localStorage.removeItem(k)}catch(e){}}
+
+/* ---- la llave llega en el # del enlace: #c=LLAVE&b=p . Se guarda en ESTE aparato y se quita de la barra de direcciones ---- */
+var C='',B='',PERM=[];
+try{var h=(location.hash||'').replace(/^#/,'');
+  if(h){h.split('&').forEach(function(x){var i=x.indexOf('='),n=x.slice(0,i),v=decodeURIComponent(x.slice(i+1));if(n==='c')C=v;if(n==='b')B=bLarga(v);});}
+  if(C&&B){guarda(LL,{c:C,b:B});borra(LF);try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
+}catch(e){}
+var G=lee(LL); if(G&&G.c&&G.b){C=G.c;B=G.b;}else{C='';B='';}
+
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}
+var DIP=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();DIP=e;$('bInst').style.display='';});
+window.addEventListener('appinstalled',function(){DIP=null;$('bInst').style.display='none';});
+$('bInst').onclick=function(){if(DIP){DIP.prompt();DIP=null;$('bInst').style.display='none';}};
+
+function post(o){return fetch(B,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json();});}
+function llamar(op){return post({op:op,cel:C});}
+
+/* ---- pantallas ---- */
+var PANTS=['p-sinllave','p-pin','p-inicio','p-piz','p-avi'];
+function ver(id){PANTS.forEach(function(p){$(p).classList.toggle('on',p===id)});
+  $('bAct').style.display=(id==='p-piz'||id==='p-avi'||id==='p-inicio')?'':'none';
+  $('tit').textContent=id==='p-piz'?'Pizarrón':(id==='p-avi'?'Avisos de la corona':'SIGEA');
+  window.scrollTo(0,0);ACT=id;}
+var ACT='';
+
+/* ---- PIN de 4 digitos (candado de ESTE celular; no es la llave) ---- */
+function hh(s){var a=0x811c9dc5,b=0x1b873593;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b^c,2246822519);}return (a>>>0).toString(36)+(b>>>0).toString(36);}
+function huellaPin(p){var t='sigea-dir|'+p;
+  if(window.crypto&&crypto.subtle&&window.TextEncoder){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('');});}
+  return Promise.resolve('h:'+hh(t));}
+var PIN='',MODO='',PRIMERO='';
+function puntos(){var d=$('puntos').children;for(var i=0;i<4;i++)d[i].className=i<PIN.length?'l':'';}
+function pinMsg(t,c){$('pinMsg').textContent=t||'';$('pinMsg').className='msg '+(c||'');}
+function pidePin(){
+  PIN='';puntos();pinMsg('');
+  var g=lee(LP);
+  if(!g){MODO='crear';PRIMERO='';$('pinTit').textContent='Crea tu PIN';$('pinSub').textContent='4 números. Solo protege la página en este celular.';$('bOlvide').style.display='none';}
+  else{MODO='entrar';$('pinTit').textContent='Escribe tu PIN';$('pinSub').textContent='';$('bOlvide').style.display='';}
+  ver('p-pin');}
+function tecla(d){
+  if(PIN.length>=4)return;PIN+=d;puntos();if(PIN.length<4)return;
+  var p=PIN;
+  setTimeout(function(){
+    if(MODO==='crear'){
+      if(!PRIMERO){PRIMERO=p;PIN='';puntos();$('pinTit').textContent='Repite tu PIN';return;}
+      if(p!==PRIMERO){PRIMERO='';PIN='';puntos();$('pinTit').textContent='Crea tu PIN';pinMsg('No coincidieron. Otra vez.','mal');return;}
+      huellaPin(p).then(function(h){guarda(LP,h);entrar();});
+    }else{
+      huellaPin(p).then(function(h){
+        if(h===lee(LP)){borra(LF);entrar();return;}
+        var f=(lee(LF)||0)+1;guarda(LF,f);PIN='';puntos();
+        if(f>=5){olvidar(true);return;}
+        pinMsg('PIN incorrecto ('+f+' de 5).','mal');
+      });
+    }
+  },120);
+}
+function olvidar(porFallos){borra(LP);borra(LL);borra(LF);C='';B='';
+  $('p-sinllave').querySelector('h2').textContent=porFallos?'Demasiados intentos':'Se borró la llave de este celular';
+  ver('p-sinllave');}
+(function(){var t=$('teclado'),n=['1','2','3','4','5','6','7','8','9','','0','⌫'];
+  n.forEach(function(x){var b=document.createElement('button');b.textContent=x;
+    if(x==='')b.className='vacio';
+    else b.onclick=function(){if(x==='⌫'){PIN=PIN.slice(0,-1);puntos();}else tecla(x);};
+    t.appendChild(b);});})();
+$('bOlvide').onclick=function(){olvidar(false);};
+
+/* ---- entrar a la bodega con la llave ---- */
+function malLlave(r){var m=(r&&r.error)||'';return /llave no valida/i.test(m);}
+function aviso(el,t,c){el.textContent=t||'';el.className='msg '+(c||'');}
+function entrar(){
+  ver('p-inicio');aviso($('inMsg'),'Entrando…','');$('cuartos').innerHTML='';
+  llamar('cel_entrar').then(function(r){
+    if(r&&r.ok){PERM=r.permisos||[];aviso($('inMsg'),'','');pintaInicio(r.etiqueta);}
+    else if(malLlave(r)){olvidar(false);$('p-sinllave').querySelector('h2').textContent='Esta llave ya no abre';
+      $('p-sinllave').querySelector('p').textContent='Se apagó o se cambió en la corona. Pide el enlace nuevo en Seguridad › Llaves › «Llave de mi celular».';}
+    else aviso($('inMsg'),'No pude llegar a la bodega. Revisa tu internet y toca Actualizar.','mal');
+  }).catch(function(){aviso($('inMsg'),'No pude llegar a la bodega. Revisa tu internet y toca Actualizar.','mal');});
+}
+function pintaInicio(et){
+  $('inSub').textContent=et||'';
+  var c=$('cuartos');c.innerHTML='';
+  var def=[['avisos_corona','📣','Avisos de la corona','Lo que te espera: permisos, reaperturas, envíos','p-avi',cargaAvisos],
+           ['pizarron','📌','Pizarrón de avisos','Los avisos de los grupos','p-piz',cargaPizarron]];
+  var hay=false;
+  def.forEach(function(d){if(PERM.indexOf(d[0])<0)return;hay=true;
+    var b=document.createElement('button');b.className='cuarto';
+    b.innerHTML='<span class="ic">'+d[1]+'</span><span><b>'+d[2]+'</b><small>'+d[3]+'</small></span>';
+    b.onclick=function(){ver(d[4]);d[5]();};c.appendChild(b);});
+  if(!hay)aviso($('inMsg'),'Esta llave todavía no tiene permisos para abrir cuartos. Se escogen en la corona.','');
+}
+
+/* ---- cuarto: Pizarron ---- */
+function grupoBonito(g){var m=/^\d{4}-(\d)([A-Za-z])$/.exec(g||'');return m?(m[1]+'.º '+m[2].toUpperCase()):(g||'');}
+function fechaBonita(s){try{var d=new Date(s);if(isNaN(d.getTime()))return '';var p=function(n){return (n<10?'0':'')+n};return p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes());}catch(e){return '';}}
+function cargaPizarron(){
+  aviso($('pizMsg'),'Cargando…','');$('pizLista').innerHTML='';
+  llamar('cel_pizarron').then(function(r){
+    if(!r||!r.ok){errorCuarto($('pizMsg'),r);return;}
+    aviso($('pizMsg'),'','');
+    var l=$('pizLista'),m=r.mensajes||[];
+    if(!m.length){l.innerHTML='<div class="vacio-t">No hay avisos.</div>';return;}
+    m.forEach(function(x){
+      var d=document.createElement('div');d.className='tarj';
+      var nue=(x.de==='maestro'&&!x.visto);
+      d.innerHTML='<div class="cab"><span class="chip">'+esc(grupoBonito(x.grupo))+'</span>'+
+        '<span class="chip '+(x.de==='director'?'dir':'')+'">'+(x.de==='director'?'Dirección':'Docente')+'</span>'+
+        (nue?'<span class="chip nue">sin leer</span>':'')+'<span style="margin-left:auto">'+esc(fechaBonita(x.creado))+'</span></div>'+
+        '<p class="tx">'+esc(x.texto)+'</p>';
+      l.appendChild(d);});
+    if(r.total>m.length){var p=document.createElement('p');p.className='sua';p.style.textAlign='center';p.textContent='Se muestran los '+m.length+' más nuevos de '+r.total+'.';l.appendChild(p);}
+  }).catch(function(){errorCuarto($('pizMsg'),null);});
+}
+function errorCuarto(el,r){
+  if(r&&/permiso/i.test(r.error||''))aviso(el,'Esta llave no tiene permiso para este cuarto.','mal');
+  else if(malLlave(r)){entrar();}
+  else aviso(el,'No pude llegar a la bodega. Revisa tu internet y toca Actualizar.','mal');}
+
+/* ---- cuarto: Avisos de la corona ---- */
+function seccion(tit,n){return '<h2>'+esc(tit)+' <span class="chip">'+n+'</span></h2>';}
+function cargaAvisos(){
+  aviso($('aviMsg'),'Cargando…','');$('aviLista').innerHTML='';
+  llamar('cel_avisos').then(function(r){
+    if(!r||!r.ok){errorCuarto($('aviMsg'),r);return;}
+    aviso($('aviMsg'),'','');
+    var h='',p=r.permisos||[],a=r.reaperturas||[],e=r.envios||[];
+    h+=seccion('Permisos por autorizar',p.length);
+    if(!p.length)h+='<div class="vacio-t">Ninguno pendiente.</div>';
+    p.forEach(function(x){var f=(x.fechas||[]).join(', ');
+      h+='<div class="tarj"><div class="cab"><span class="chip">'+esc(x.tipo)+'</span><span><b>'+esc(x.maestro)+'</b></span><span style="margin-left:auto">'+esc(fechaBonita(x.creado))+'</span></div>'+
+         '<p class="tx">'+esc(f)+(x.dias?' · '+esc(x.dias)+(Number(x.dias)===1?' día':' días'):'')+(x.motivo?'\n'+esc(x.motivo):'')+'</p></div>';});
+    h+=seccion('Reaperturas de periodo',a.length);
+    if(!a.length)h+='<div class="vacio-t">Ninguna pendiente.</div>';
+    a.forEach(function(x){
+      h+='<div class="tarj"><div class="cab"><span class="chip">'+esc(grupoBonito(x.grupo))+'</span><span class="chip">'+esc(x.periodo)+'</span><span><b>'+esc(x.maestro)+'</b></span><span style="margin-left:auto">'+esc(fechaBonita(x.creado))+'</span></div>'+
+         (x.motivo?'<p class="tx">'+esc(x.motivo)+'</p>':'')+'</div>';});
+    h+=seccion('Envíos por importar',e.length);
+    if(!e.length)h+='<div class="vacio-t">Ninguno por importar.</div>';
+    e.forEach(function(x){
+      h+='<div class="tarj"><div class="cab"><span class="chip">'+esc(grupoBonito(x.grupo))+'</span><span class="chip">'+esc(x.periodo)+'</span><span style="margin-left:auto">'+esc(fechaBonita(x.recibido))+'</span></div></div>';});
+    h+='<p class="sua" style="text-align:center">Los avisos que solo conoce la corona (como los descuadres) se verán en una etapa siguiente.</p>';
+    $('aviLista').innerHTML=h;
+  }).catch(function(){errorCuarto($('aviMsg'),null);});
+}
+
+/* ---- botones generales ---- */
+Array.prototype.forEach.call(document.querySelectorAll('[data-volver]'),function(b){b.onclick=function(){ver('p-inicio');};});
+$('bAct').onclick=function(){if(ACT==='p-piz')cargaPizarron();else if(ACT==='p-avi')cargaAvisos();else entrar();};
+$('bCerrar').onclick=function(){pidePin();};
+
+/* ---- arranque ---- */
+if(!C||!B)ver('p-sinllave');else pidePin();
+})();
+</script>
+</body>
+</html>
