@@ -53,6 +53,18 @@ p.sua{color:var(--sua);margin:6px 0}
 .pie{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
 .bad{display:inline-block;min-width:1.5em;text-align:center;border-radius:999px;padding:1px 9px;margin-left:8px;font-weight:700;font-size:.8rem;background:#c0392b;color:#fff}
 .vervis{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;background:#000;display:none}.vervis iframe{border:0;width:100%;height:100%;background:#fff}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.mal{background:var(--mal);color:#fff}
+@media (prefers-color-scheme:dark){.btn.ok{color:#0b2a1d}.btn.mal{color:#2a0b0b}}
+.btn[disabled]{opacity:.5}
+.fila-b{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.fila-b .btn{flex:1;min-width:120px}
+.alu{margin:3px 0;font-size:.95rem}
+.modal{position:fixed;left:0;top:0;right:0;bottom:0;z-index:80;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}
+.modal .caja{background:var(--tarj);color:var(--txt);border-radius:16px;padding:18px;max-width:440px;width:100%;max-height:85vh;overflow:auto}
+.modal .caja h2{margin:0 0 6px}
+.modal textarea{width:100%;min-height:70px;margin-top:10px;border:1px solid var(--linea);border-radius:10px;padding:8px;font:inherit;background:var(--fondo);color:var(--txt)}
 </style>
 </head>
 <body>
@@ -92,6 +104,13 @@ p.sua{color:var(--sua);margin:6px 0}
 <h2>Sala del maestro</h2>
 <div class="solo">El portal de cada grupo, tal como lo ve el maestro. Solo para ver: no se puede escribir ni mandar nada, y ver no cuenta como si el maestro hubiera entrado.</div>
 <div id="salMsg" class="msg"></div><div id="salLista"></div></section>
+
+<section class="pant" id="p-con">
+<div class="pie" style="justify-content:flex-start;margin:12px 0"><button class="btn gris" data-volver>‹ Volver</button></div>
+<h2>Constancias del gemelo</h2>
+<div class="solo">Lo que el administrativo pide con tu firma y tu sello. Si autorizas, su gemelo recoge la contraseña de la cajita y arma las constancias. Nada sale sin que lo toques tú, y aquí te pregunto antes de cada acción.</div>
+<div id="conMsg" class="msg"></div><div id="conLista"></div></section>
+<div class="modal" id="conModal"><div class="caja" id="conCaja"></div></div>
 <div class="vervis" id="verOv"><iframe id="verFr" title="Portal del docente (solo para ver)"></iframe></div>
 
 <script>
@@ -124,10 +143,11 @@ function post(o){return fetch(B,{method:'POST',redirect:'follow',headers:{'Conte
 function llamar(op){return post({op:op,cel:C});}
 
 /* ---- pantallas ---- */
-var PANTS=['p-sinllave','p-pin','p-inicio','p-piz','p-avi','p-sal'];
+var PANTS=['p-sinllave','p-pin','p-inicio','p-piz','p-avi','p-sal','p-con'];
 function ver(id){PANTS.forEach(function(p){$(p).classList.toggle('on',p===id)});
-  $('bAct').style.display=(id==='p-piz'||id==='p-avi'||id==='p-sal'||id==='p-inicio')?'':'none';
-  $('tit').textContent=id==='p-piz'?'Pizarrón':(id==='p-avi'?'Avisos de la corona':(id==='p-sal'?'Sala del maestro':'SIGEA'));
+  try{cierraConModal();}catch(e){}
+  $('bAct').style.display=(id==='p-piz'||id==='p-avi'||id==='p-sal'||id==='p-con'||id==='p-inicio')?'':'none';
+  $('tit').textContent=id==='p-piz'?'Pizarrón':(id==='p-con'?'Constancias':(id==='p-avi'?'Avisos de la corona':(id==='p-sal'?'Sala del maestro':'SIGEA')));
   window.scrollTo(0,0);ACT=id;}
 var ACT='';
 
@@ -191,16 +211,18 @@ function pintaInicio(et){
   var c=$('cuartos');c.innerHTML='';
   var def=[['avisos_corona','📣','Avisos de la corona','Lo que te espera: permisos, reaperturas, envíos','p-avi',cargaAvisos],
            ['pizarron','📌','Pizarrón de avisos','Los avisos de los grupos','p-piz',cargaPizarron],
-           ['sala','🏫','Sala del maestro','El portal de cada grupo, solo para ver','p-sal',cargaSala]];
+           ['sala','🏫','Sala del maestro','El portal de cada grupo, solo para ver','p-sal',cargaSala],
+           ['constancias','✍️','Constancias del gemelo','Autoriza o niega lo que pide el administrativo','p-con',cargaCons]];
   var hay=false;
   def.forEach(function(d){if(PERM.indexOf(d[0])<0)return;hay=true;
     var b=document.createElement('button');b.className='cuarto';
     b.innerHTML='<span class="ic">'+d[1]+'</span><span><b>'+d[2]+'</b><small>'+d[3]+'</small></span>';
     b.onclick=function(){ver(d[4]);d[5]();};
     if(d[0]==='avisos_corona'){var bb=document.createElement('span');bb.className='bad';bb.id='badAvi';bb.style.display='none';b.querySelector('b').appendChild(bb);}
+    if(d[0]==='constancias'){var bc=document.createElement('span');bc.className='bad';bc.id='badCons';bc.style.display='none';b.querySelector('b').appendChild(bc);}
     c.appendChild(b);});
   if(!hay)aviso($('inMsg'),'Esta llave todavía no tiene permisos para abrir cuartos. Se escogen en la corona.','');
-  cuentaAvisos();
+  cuentaAvisos();cuentaCons();
 }
 /* ---- lo nuevo se ve solo: numerito en el cuarto y refresco al volver a la pagina y cada 2 minutos ---- */
 function poneBad(n){var el=$('badAvi');if(!el)return;el.textContent=n;el.style.display=n>0?'':'none';}
@@ -213,7 +235,7 @@ function cuentaAvisos(){
 }
 function refresca(){
   if(document.visibilityState!=='visible')return;
-  if(ACT==='p-inicio')cuentaAvisos();else if(ACT==='p-avi')cargaAvisos(true);else if(ACT==='p-piz')cargaPizarron(true);else if(ACT==='p-sal'&&$('verOv').style.display!=='block')cargaSala(true);
+  if(ACT==='p-inicio'){cuentaAvisos();cuentaCons();}else if(ACT==='p-con'&&!$('conModal').classList.contains('on'))cargaCons(true);else if(ACT==='p-avi')cargaAvisos(true);else if(ACT==='p-piz')cargaPizarron(true);else if(ACT==='p-sal'&&$('verOv').style.display!=='block')cargaSala(true);
 }
 document.addEventListener('visibilitychange',refresca);
 setInterval(refresca,120000);
@@ -297,9 +319,86 @@ function cierraVisor(){
 }
 window.addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.sigeaVer==='cerrar')cierraVisor();});
 
+/* ---- cuarto: Constancias del gemelo (autorizar, negar y anular). Los tipos y los nombres llegan de la bodega: aqui no hay ninguno escrito. ---- */
+var CONS_TIPOS={},CONS_MAP={},CONS_OCUPADO=false;
+function llamarX(op,extra){var o={op:op,cel:C};Object.keys(extra||{}).forEach(function(k){o[k]=extra[k];});return post(o);}
+function tipoNombre(t){return CONS_TIPOS[t]||('tipo '+t);}
+var CONS_EST={pendiente:'por autorizar',autorizado:'autorizado',recogido:'en proceso',listo:'listo',negado:'negado',anulado:'anulado'};
+function nConst(n){return n===1?'1 constancia':(n+' constancias');}
+function listaAlumnos(items){return (items||[]).map(function(a){return '<div class="alu">• <b>'+esc(a.nombre)+'</b> · '+esc(grupoBonito(a.grupo))+' · '+esc(tipoNombre(a.tipo))+'</div>';}).join('');}
+function tarjetaCons(x,botones){
+  var n=(x.items||[]).length;
+  CONS_MAP[x.id]=x;
+  var h='<div class="tarj"><div class="cab"><span class="chip dir">'+esc(x.persona)+'</span><span class="chip">'+esc(nConst(n))+'</span>'+
+    (botones?'':'<span class="chip">'+esc(CONS_EST[x.estado]||x.estado)+'</span>')+
+    '<span style="margin-left:auto">'+esc(fechaBonita(x.resuelto||x.creado))+'</span></div>'+
+    '<div style="margin-top:8px">'+listaAlumnos(x.items)+'</div>'+
+    (x.estado==='recogido'?'<p class="sua">El gemelo ya recogió la contraseña y está armando las constancias.</p>':'')+
+    (x.estado==='listo'&&(x.folios||[]).length?'<p class="sua">Folios: '+esc((x.folios||[]).join(', '))+'</p>':'')+
+    (x.motivo?'<p class="tx">Motivo: '+esc(x.motivo)+'</p>':'');
+  if(botones){h+='<div class="fila-b">';botones.forEach(function(b){h+='<button class="btn '+b[2]+'" data-acc="'+b[0]+'" data-id="'+esc(x.id)+'">'+esc(b[1])+'</button>';});h+='</div>';}
+  return h+'</div>';
+}
+function poneBadCons(n){var el=$('badCons');if(!el)return;el.textContent=n;el.style.display=n>0?'':'none';}
+function cuentaCons(){
+  if(PERM.indexOf('constancias')<0)return;
+  llamarX('cons_listar').then(function(r){
+    if(r&&r.ok)poneBadCons((r.pendientes||[]).length);
+    else if(malLlave(r))entrar();
+  }).catch(function(){});
+}
+function cargaCons(sil){
+  if(!sil){aviso($('conMsg'),'Cargando…','');$('conLista').innerHTML='';}
+  llamarX('cons_listar').then(function(r){
+    if(!r||!r.ok){if(!sil||malLlave(r))errorCuarto($('conMsg'),r);return;}
+    if(!sil||/^Cargando/.test($('conMsg').textContent))aviso($('conMsg'),'','');
+    CONS_TIPOS=r.tipos||{};CONS_MAP={};
+    var p=r.pendientes||[],a=r.autorizados||[],e=r.recientes||[],h='';
+    h+=seccion('Por autorizar',p.length);
+    if(!p.length)h+='<div class="vacio-t">Ninguno pendiente.</div>';
+    p.forEach(function(x){h+=tarjetaCons(x,[['autorizar','Autorizar','ok'],['negar','Negar','mal']]);});
+    h+=seccion('Autorizados, esperando',a.length);
+    if(!a.length)h+='<div class="vacio-t">Ninguno.</div>';
+    a.forEach(function(x){h+=tarjetaCons(x,[['anular','Anular','gris']]);});
+    h+=seccion('Recientes',e.length);
+    if(!e.length)h+='<div class="vacio-t">Todavía no hay movimientos.</div>';
+    e.forEach(function(x){h+=tarjetaCons(x,null);});
+    $('conLista').innerHTML=h;
+    poneBadCons(p.length);
+  }).catch(function(){if(!sil)errorCuarto($('conMsg'),null);});
+}
+function cierraConModal(){var m=$('conModal');if(m)m.classList.remove('on');var c=$('conCaja');if(c)c.innerHTML='';}
+function preguntaCons(acc,x){
+  var n=(x.items||[]).length,t,txt,boton,clase;
+  if(acc==='autorizar'){t='¿Autorizar?';txt='Vas a autorizar '+nConst(n)+' con tu firma y tu sello para <b>'+esc(x.persona)+'</b>.';boton='Sí, autorizar';clase='ok';}
+  else if(acc==='negar'){t='¿Negar?';txt='Vas a negar el pedido de <b>'+esc(x.persona)+'</b> ('+esc(nConst(n))+').';boton='Sí, negar';clase='mal';}
+  else{t='¿Anular?';txt='Vas a anular el pedido ya autorizado de <b>'+esc(x.persona)+'</b> ('+esc(nConst(n))+'). Ya no podrá recoger la contraseña.';boton='Sí, anular';clase='mal';}
+  var h='<h2>'+t+'</h2><p>'+txt+'</p>'+listaAlumnos(x.items)+(acc==='autorizar'?'':'<textarea id="conMot" placeholder="Motivo (opcional)"></textarea>')+
+    '<div class="fila-b"><button class="btn '+clase+'" id="conSi">'+boton+'</button><button class="btn gris" id="conNo">Cancelar</button></div>';
+  $('conCaja').innerHTML=h;$('conModal').classList.add('on');
+  $('conNo').onclick=cierraConModal;
+  $('conSi').onclick=function(){
+    if(CONS_OCUPADO)return;CONS_OCUPADO=true;
+    $('conSi').disabled=true;$('conNo').disabled=true;
+    var mot=$('conMot')?$('conMot').value.trim():'';
+    llamarX('cons_'+acc,{ids:[x.id],motivo:mot}).then(function(r){
+      CONS_OCUPADO=false;cierraConModal();
+      if(r&&r.ok){
+        if(r.cambiados===1)aviso($('conMsg'),acc==='autorizar'?'Autorizado. El gemelo ya puede recoger la contraseña.':(acc==='negar'?'Negado.':'Anulado.'),'ok');
+        else aviso($('conMsg'),'Ese pedido ya estaba resuelto (lo vi al actualizar). No se cambió nada.','mal');
+        cargaCons(true);
+      }else errorCuarto($('conMsg'),r);
+    }).catch(function(){CONS_OCUPADO=false;cierraConModal();errorCuarto($('conMsg'),null);});
+  };
+}
+$('conLista').addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('button[data-acc]'):null;if(!b)return;
+  var x=CONS_MAP[b.getAttribute('data-id')];if(x)preguntaCons(b.getAttribute('data-acc'),x);
+});
+
 /* ---- botones generales ---- */
 Array.prototype.forEach.call(document.querySelectorAll('[data-volver]'),function(b){b.onclick=function(){ver('p-inicio');};});
-$('bAct').onclick=function(){if(ACT==='p-piz')cargaPizarron();else if(ACT==='p-avi')cargaAvisos();else if(ACT==='p-sal')cargaSala();else entrar();};
+$('bAct').onclick=function(){if(ACT==='p-piz')cargaPizarron();else if(ACT==='p-avi')cargaAvisos();else if(ACT==='p-sal')cargaSala();else if(ACT==='p-con')cargaCons();else entrar();};
 $('bCerrar').onclick=function(){pidePin();};
 
 /* ---- arranque ---- */
